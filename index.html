@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrainDump — Never Lose Your Train of Thought</title>
+    <meta name="description" content="A dead-simple context-switching tool for solopreneurs. Capture where you left off, pick up exactly where you were.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fdf4ff',
+                            100: '#fae8ff',
+                            200: '#f5d0fe',
+                            300: '#f0abfc',
+                            400: '#e879f9',
+                            500: '#d946ef',
+                            600: '#c026d3',
+                            700: '#a21caf',
+                            800: '#86198f',
+                            900: '#701a75',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+        .card-glow {
+            box-shadow: 0 0 40px rgba(217, 70, 239, 0.15);
+        }
+        .context-card {
+            transition: all 0.3s ease;
+        }
+        .context-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen text-white font-sans">
+    <!-- Header -->
+    <header class="border-b border-white/10 backdrop-blur-sm sticky top-0 z-50 bg-black/20">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-xl">
+                    🧠
+                </div>
+                <span class="text-xl font-bold">BrainDump</span>
+            </div>
+            <div class="text-sm text-gray-400">
+                <span id="context-count">0</span> contexts saved
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="max-w-5xl mx-auto px-4 py-12 text-center">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white via-brand-200 to-brand-400 bg-clip-text text-transparent">
+            Never Lose Your Train of Thought
+        </h1>
+        <p class="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
+            Solopreneurs context-switch 50+ times a day. Stop wasting mental energy trying to remember where you left off.
+        </p>
+        <div class="flex flex-wrap justify-center gap-4 text-sm text-gray-400">
+            <div class="flex items-center gap-2">
+                <span class="text-green-400">✓</span> Works offline
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-green-400">✓</span> Zero signup
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-green-400">✓</span> Free forever
+            </div>
+        </div>
+    </section>
+
+    <!-- Main App -->
+    <main class="max-w-5xl mx-auto px-4 pb-20">
+        <!-- New Context Form -->
+        <div class="bg-white/5 border border-white/10 rounded-2xl p-6 mb-8 card-glow">
+            <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                <span class="text-2xl">📝</span>
+                Switching contexts? Dump your brain first.
+            </h2>
+            <form id="new-context-form" class="space-y-4">
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Context / Project Name</label>
+                        <input 
+                            type="text" 
+                            id="context-name" 
+                            placeholder="e.g., Client Website, Marketing, Bookkeeping..."
+                            class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+                            required
+                        >
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Status</label>
+                        <select 
+                            id="context-status"
+                            class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-brand-500"
+                        >
+                            <option value="in-progress">🔄 In Progress</option>
+                            <option value="blocked">🚫 Blocked</option>
+                            <option value="waiting">⏳ Waiting on Someone</option>
+                            <option value="paused">⏸️ Paused</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Where did you leave off?</label>
+                    <textarea 
+                        id="context-notes" 
+                        rows="3"
+                        placeholder="What were you doing? What's the next step? What were you thinking about?"
+                        class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 resize-none"
+                        required
+                    ></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Next action (optional)</label>
+                    <input 
+                        type="text" 
+                        id="context-next" 
+                        placeholder="What's the very next thing to do when you come back?"
+                        class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+                    >
+                </div>
+                <button 
+                    type="submit"
+                    class="w-full bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 transform hover:scale-[1.02]"
+                >
+                    💾 Save & Switch Context
+                </button>
+            </form>
+        </div>
+
+        <!-- Contexts Grid -->
+        <div class="mb-6 flex items-center justify-between">
+            <h2 class="text-xl font-semibold">Your Contexts</h2>
+            <button 
+                id="clear-all-btn"
+                class="text-sm text-gray-400 hover:text-red-400 transition-colors hidden"
+            >
+                Clear All
+            </button>
+        </div>
+        
+        <div id="contexts-container" class="grid gap-4">
+            <!-- Empty State -->
+            <div id="empty-state" class="text-center py-16 text-gray-400">
+                <div class="text-5xl mb-4">🧘</div>
+                <p class="text-lg">No contexts saved yet.</p>
+                <p class="text-sm mt-2">Start dumping your brain above to never lose your train of thought again.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- How It Works -->
+    <section class="border-t border-white/10 bg-black/20 py-16">
+        <div class="max-w-5xl mx-auto px-4">
+            <h2 class="text-2xl font-bold text-center mb-12">How It Works</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-brand-500/20 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4">
+                        1️⃣
+                    </div>
+                    <h3 class="font-semibold mb-2">Dump Before Switching</h3>
+                    <p class="text-gray-400 text-sm">Before you switch tasks, take 30 seconds to capture where you are and what's next.</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-brand-500/20 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4">
+                        2️⃣
+                    </div>
+                    <h3 class="font-semibold mb-2">Context Stays Warm</h3>
+                    <p class="text-gray-400 text-sm">Your brain dump is saved locally. See at a glance what each project needs.</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-brand-500/20 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4">
+                        3️⃣
+                    </div>
+                    <h3 class="font-semibold mb-2">Instant Pickup</h3>
+                    <p class="text-gray-400 text-sm">When you return, you know exactly where you left off. No mental reload time.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 py-8 text-center text-gray-500 text-sm">
+        <p>Built for solopreneurs who context-switch too much.</p>
+        <p class="mt-2">Your data stays in your browser. Nothing leaves your device.</p>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const form = document.getElementById('new-context-form');
+        const nameInput = document.getElementById('context-name');
+        const statusSelect = document.getElementById('context-status');
+        const notesInput = document.getElementById('context-notes');
+        const nextInput = document.getElementById('context-next');
+        const container = document.getElementById('contexts-container');
+        const emptyState = document.getElementById('empty-state');
+        const countEl = document.getElementById('context-count');
+        const clearAllBtn = document.getElementById('clear-all-btn');
+
+        // Storage key
+        const STORAGE_KEY = 'braindump_contexts';
+
+        // Status config
+        const statusConfig = {
+            'in-progress': { emoji: '🔄', label: 'In Progress', color: 'bg-blue-500/20 text-blue-400' },
+            'blocked': { emoji: '🚫', label: 'Blocked', color: 'bg-red-500/20 text-red-400' },
+            'waiting': { emoji: '⏳', label: 'Waiting', color: 'bg-yellow-500/20 text-yellow-400' },
+            'paused': { emoji: '⏸️', label: 'Paused', color: 'bg-gray-500/20 text-gray-400' }
+        };
+
+        // Load contexts from localStorage
+        function loadContexts() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : [];
+        }
+
+        // Save contexts to localStorage
+        function saveContexts(contexts) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(contexts));
+        }
+
+        // Format relative time
+        function formatTime(timestamp) {
+            const now = Date.now();
+            const diff = now - timestamp;
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+            
+            if (minutes < 1) return 'just now';
+            if (minutes < 60) return `${minutes}m ago`;
+            if (hours < 24) return `${hours}h ago`;
+            if (days < 7) return `${days}d ago`;
+            return new Date(timestamp).toLocaleDateString();
+        }
+
+        // Render contexts
+        function render() {
+            const contexts = loadContexts();
+            countEl.textContent = contexts.length;
+            
+            if (contexts.length === 0) {
+                emptyState.classList.remove('hidden');
+                clearAllBtn.classList.add('hidden');
+                container.innerHTML = '';
+                container.appendChild(emptyState);
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            clearAllBtn.classList.remove('hidden');
+            
+            // Sort by most recent
+            contexts.sort((a, b) => b.updatedAt - a.updatedAt);
+
+            container.innerHTML = contexts.map(ctx => {
+                const status = statusConfig[ctx.status];
+                return `
+                    <div class="context-card bg-white/5 border border-white/10 rounded-xl p-5 fade-in" data-id="${ctx.id}">
+                        <div class="flex items-start justify-between mb-3">
+                            <div class="flex items-center gap-3">
+                                <h3 class="font-semibold text-lg">${escapeHtml(ctx.name)}</h3>
+                                <span class="text-xs px-2 py-1 rounded-full ${status.color}">
+                                    ${status.emoji} ${status.label}
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-gray-500">${formatTime(ctx.updatedAt)}</span>
+                                <button 
+                                    onclick="deleteContext('${ctx.id}')"
+                                    class="text-gray-500 hover:text-red-400 transition-colors p-1"
+                                    title="Delete"
+                                >
+                                    ✕
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-gray-300 mb-3 whitespace-pre-wrap">${escapeHtml(ctx.notes)}</p>
+                        ${ctx.next ? `
+                            <div class="bg-brand-500/10 border border-brand-500/30 rounded-lg px-4 py-2 flex items-center gap-2">
+                                <span class="text-brand-400 text-sm font-medium">→ Next:</span>
+                                <span class="text-gray-200">${escapeHtml(ctx.next)}</span>
+                            </div>
+                        ` : ''}
+                        <div class="mt-4 flex gap-2">
+                            <button 
+                                onclick="resumeContext('${ctx.id}')"
+                                class="flex-1 bg-brand-600/30 hover:bg-brand-600/50 text-brand-300 text-sm font-medium py-2 px-4 rounded-lg transition-colors"
+                            >
+                                🎯 Resume This
+                            </button>
+                            <button 
+                                onclick="markComplete('${ctx.id}')"
+                                class="bg-green-600/30 hover:bg-green-600/50 text-green-300 text-sm font-medium py-2 px-4 rounded-lg transition-colors"
+                            >
+                                ✓ Done
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Add new context
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const contexts = loadContexts();
+            const now = Date.now();
+            
+            // Check if context with same name exists
+            const existingIndex = contexts.findIndex(
+                c => c.name.toLowerCase() === nameInput.value.toLowerCase()
+            );
+            
+            if (existingIndex >= 0) {
+                // Update existing
+                contexts[existingIndex] = {
+                    ...contexts[existingIndex],
+                    status: statusSelect.value,
+                    notes: notesInput.value,
+                    next: nextInput.value,
+                    updatedAt: now
+                };
+            } else {
+                // Create new
+                contexts.push({
+                    id: now.toString(36) + Math.random().toString(36).substr(2),
+                    name: nameInput.value,
+                    status: statusSelect.value,
+                    notes: notesInput.value,
+                    next: nextInput.value,
+                    createdAt: now,
+                    updatedAt: now
+                });
+            }
+            
+            saveContexts(contexts);
+            render();
+            form.reset();
+            
+            // Show quick confirmation
+            const btn = form.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '✓ Saved!';
+            btn.classList.add('bg-green-600');
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.classList.remove('bg-green-600');
+            }, 1500);
+        });
+
+        // Delete context
+        window.deleteContext = (id) => {
+            if (!confirm('Delete this context?')) return;
+            const contexts = loadContexts().filter(c => c.id !== id);
+            saveContexts(contexts);
+            render();
+        };
+
+        // Resume context - fill the form with its data
+        window.resumeContext = (id) => {
+            const context = loadContexts().find(c => c.id === id);
+            if (!context) return;
+            
+            nameInput.value = context.name;
+            statusSelect.value = 'in-progress';
+            notesInput.value = context.notes;
+            nextInput.value = context.next || '';
+            
+            // Scroll to form
+            form.scrollIntoView({ behavior: 'smooth' });
+            notesInput.focus();
+        };
+
+        // Mark complete
+        window.markComplete = (id) => {
+            const contexts = loadContexts().filter(c => c.id !== id);
+            saveContexts(contexts);
+            render();
+            
+            // Quick celebration
+            const card = document.querySelector(`[data-id="${id}"]`);
+            if (card) {
+                card.style.background = 'rgba(34, 197, 94, 0.2)';
+                card.style.borderColor = 'rgba(34, 197, 94, 0.5)';
+            }
+        };
+
+        // Clear all
+        clearAllBtn.addEventListener('click', () => {
+            if (!confirm('Clear all contexts? This cannot be undone.')) return;
+            saveContexts([]);
+            render();
+        });
+
+        // Initial render
+        render();
+
+        // Update times every minute
+        setInterval(render, 60000);
+    </script>
+</body>
+</html>
